@@ -6,6 +6,7 @@ import { LoadingIndicator } from './LoadingIndicator';
 
 type GenerationStatus = 'idle' | 'generating' | 'success' | 'error';
 type ActiveTab = 'generator' | 'history';
+type TtsProvider = 'gemini' | 'huggingface' | 'index-tts2';
 
 // All known Gemini TTS prebuilt voices with precious stone aliases.
 const GEMINI_VOICES_WITH_ALIASES = [
@@ -26,6 +27,21 @@ const GEMINI_VOICES_WITH_ALIASES = [
     { name: 'Tanzanite', id: 'Tethys' },
     { name: 'Onyx', id: 'Theia' },
     { name: 'Jade', id: 'Uranus' },
+];
+
+// HuggingFace TTS voices (lightweight options)
+const HUGGINGFACE_VOICES = [
+    { name: 'Default', id: 'default' },
+    { name: 'Male 1', id: 'male_1' },
+    { name: 'Female 1', id: 'female_1' },
+    { name: 'Neutral', id: 'neutral' },
+];
+
+// IndexTTS2 voices
+const INDEXTTS2_VOICES = [
+    { name: 'Default', id: 'default' },
+    { name: 'Voice 1', id: 'voice_1' },
+    { name: 'Voice 2', id: 'voice_2' },
 ];
 
 const TabButton: React.FC<{
@@ -57,7 +73,9 @@ const TTSStudioView: React.FC = () => {
     const [history, setHistory] = useState<TtsGeneration[]>([]);
     const [isLoadingHistory, setIsLoadingHistory] = useState(true);
     
+    const [selectedProvider, setSelectedProvider] = useState<TtsProvider>('gemini');
     const [selectedVoice, setSelectedVoice] = useState<string>(GEMINI_VOICES_WITH_ALIASES[0].id);
+    const [voiceSampleUrl, setVoiceSampleUrl] = useState<string>('');
 
     const [activeTab, setActiveTab] = useState<ActiveTab>('generator');
 
@@ -78,7 +96,21 @@ const TTSStudioView: React.FC = () => {
         setGeneratedAudio(null);
         
         try {
-            const audioBlob = await dataService.generateTtsWithGemini(inputText, selectedVoice);
+            let audioBlob: Blob;
+            
+            // Use the appropriate TTS service based on provider
+            switch (selectedProvider) {
+                case 'huggingface':
+                    audioBlob = await dataService.generateHuggingFaceTts(inputText, selectedVoice);
+                    break;
+                case 'index-tts2':
+                    audioBlob = await dataService.generateIndexTts2(inputText, selectedVoice);
+                    break;
+                case 'gemini':
+                default:
+                    audioBlob = await dataService.generateTtsWithGemini(inputText, selectedVoice);
+                    break;
+            }
 
             // Create a local blob URL instead of uploading.
             const localUrl = URL.createObjectURL(audioBlob);
@@ -97,7 +129,9 @@ const TTSStudioView: React.FC = () => {
 
         } catch (err: any) {
             console.error("TTS Generation failed:", err);
-            setError(err.message);
+            // Safely extract error message, providing a fallback
+            const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
+            setError(errorMessage);
             setStatus('error');
         }
     };
@@ -119,32 +153,82 @@ const TTSStudioView: React.FC = () => {
                 disabled={status === 'generating'}
             />
 
-            <div className="flex items-center gap-4">
-                <button 
-                    onClick={handleGenerate} 
-                    disabled={status === 'generating'}
-                    className="bg-eburon-accent hover:bg-eburon-accent-dark text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center disabled:bg-gray-600 disabled:cursor-not-allowed"
-                >
-                    {status === 'generating' && (
-                        <div className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin mr-3"></div>
-                    )}
-                    {getStatusMessage()}
-                </button>
-                    <div className="relative">
-                    <select
-                        id="voice-select"
-                        aria-label="Voice"
-                        value={selectedVoice}
-                        onChange={(e) => setSelectedVoice(e.target.value)}
-                        className="bg-eburon-panel border border-eburon-border rounded-lg py-3 pl-3 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-eburon-accent disabled:opacity-50"
+            <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-4">
+                    <button 
+                        onClick={handleGenerate} 
                         disabled={status === 'generating'}
+                        className="bg-eburon-accent hover:bg-eburon-accent-dark text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center disabled:bg-gray-600 disabled:cursor-not-allowed"
                     >
-                        {GEMINI_VOICES_WITH_ALIASES.map(voice => (
-                            <option key={voice.id} value={voice.id}>{voice.name}</option>
-                        ))}
-                    </select>
+                        {status === 'generating' && (
+                            <div className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin mr-3"></div>
+                        )}
+                        {getStatusMessage()}
+                    </button>
+                    
+                    <div className="relative">
+                        <select
+                            id="provider-select"
+                            aria-label="TTS Provider"
+                            value={selectedProvider}
+                            onChange={(e) => {
+                                setSelectedProvider(e.target.value as TtsProvider);
+                                // Reset voice when provider changes
+                                setSelectedVoice(
+                                    e.target.value === 'gemini' ? GEMINI_VOICES_WITH_ALIASES[0].id :
+                                    e.target.value === 'huggingface' ? HUGGINGFACE_VOICES[0].id :
+                                    INDEXTTS2_VOICES[0].id
+                                );
+                            }}
+                            className="bg-eburon-panel border border-eburon-border rounded-lg py-3 pl-3 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-eburon-accent"
+                        >
+                            <option value="gemini">Gemini TTS</option>
+                            <option value="huggingface">HuggingFace (Sesame)</option>
+                            <option value="index-tts2">IndexTTS2</option>
+                        </select>
+                    </div>
+
+                    <div className="relative">
+                        <select
+                            id="voice-select"
+                            aria-label="Voice"
+                            value={selectedVoice}
+                            onChange={(e) => setSelectedVoice(e.target.value)}
+                            className="bg-eburon-panel border border-eburon-border rounded-lg py-3 pl-3 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-eburon-accent disabled:opacity-50"
+                            disabled={status === 'generating'}
+                        >
+                            {selectedProvider === 'gemini' && GEMINI_VOICES_WITH_ALIASES.map(voice => (
+                                <option key={voice.id} value={voice.id}>{voice.name}</option>
+                            ))}
+                            {selectedProvider === 'huggingface' && HUGGINGFACE_VOICES.map(voice => (
+                                <option key={voice.id} value={voice.id}>{voice.name}</option>
+                            ))}
+                            {selectedProvider === 'index-tts2' && INDEXTTS2_VOICES.map(voice => (
+                                <option key={voice.id} value={voice.id}>{voice.name}</option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
-                {error && <p className="text-red-400 text-sm self-end">{error}</p>}
+
+                {selectedProvider === 'huggingface' && (
+                    <div className="flex items-center gap-4 p-4 bg-eburon-bg/50 rounded-lg border border-eburon-border">
+                        <label className="text-sm font-semibold text-eburon-fg/80">Voice Sample (for cloning):</label>
+                        <input
+                            type="file"
+                            accept="audio/*"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                    const url = URL.createObjectURL(file);
+                                    setVoiceSampleUrl(url);
+                                }
+                            }}
+                            className="flex-1 text-sm"
+                        />
+                    </div>
+                )}
+
+                {error && <p className="text-red-400 text-sm">{error}</p>}
             </div>
 
             {generatedAudio && (

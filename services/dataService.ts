@@ -201,6 +201,33 @@ export const generateVoiceSample = async (voiceId: string, text: string, languag
     return blandAiService.generateVoiceSample(voiceId, text, language);
 };
 
+// New HuggingFace TTS functions
+export const generateHuggingFaceTts = async (text: string, voiceId: string = 'default', language: string = 'en'): Promise<Blob> => {
+    const { generateHuggingFaceTts } = await import('./huggingfaceTtsService');
+    return generateHuggingFaceTts(text, voiceId, language);
+};
+
+export const generateIndexTts2 = async (text: string, voiceId: string = 'default'): Promise<Blob> => {
+    const { generateIndexTts2 } = await import('./huggingfaceTtsService');
+    return generateIndexTts2(text, voiceId);
+};
+
+export const cloneVoiceWithSesame = async (text: string, audioSampleUrl: string, language: string = 'en'): Promise<Blob> => {
+    const { cloneVoiceWithSesame } = await import('./huggingfaceTtsService');
+    return cloneVoiceWithSesame(text, audioSampleUrl, language);
+};
+
+// New function to generate voice sample and upload to Supabase
+export const generateAndUploadVoiceSample = async (
+    voiceId: string, 
+    voiceName: string,
+    text: string, 
+    language: string
+): Promise<string> => {
+    // This function generates a voice sample and uploads it to Supabase storage
+    return blandAiService.generateAndUploadVoiceSample(voiceId, voiceName, text, language);
+};
+
 
 export const generateTtsWithGemini = geminiService.generateTtsWithGemini;
 

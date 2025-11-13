@@ -173,6 +173,28 @@ export const generateVoiceSample = async (voiceId: string, text: string, languag
     }
 };
 
+// New function to generate voice sample and upload to Supabase
+export const generateAndUploadVoiceSample = async (
+    voiceId: string, 
+    voiceName: string,
+    text: string, 
+    language: string
+): Promise<string> => {
+    try {
+        // Generate the audio sample from Bland AI
+        const audioBlob = await generateVoiceSample(voiceId, text, language);
+        
+        // Upload to Supabase storage
+        const { uploadAudioSample } = await import('./supabaseService');
+        const publicUrl = await uploadAudioSample(voiceName, audioBlob);
+        
+        return publicUrl;
+    } catch (error) {
+        console.error("Error in generateAndUploadVoiceSample:", error);
+        throw error;
+    }
+};
+
 export const placeCall = async (phoneNumber: string, agent: Agent): Promise<{ success: boolean; call_id?: string; message?: string }> => {
     try {
         const payload: any = {

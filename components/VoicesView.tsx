@@ -144,18 +144,50 @@ const VoicesView: React.FC = () => {
             const langKey = getLanguageFromTags(voice.tags);
             const config = VOICE_PREVIEW_CONFIG[langKey] || VOICE_PREVIEW_CONFIG.default;
 
-            const audioBlob = await dataService.generateVoiceSample(voice.id, config.text, config.langCode);
-            const url = URL.createObjectURL(audioBlob);
-            setAudioCache(prev => ({ ...prev, [voice.id]: url }));
+            const response = await fetch(`https://api.bland.ai/v1/voices/${voice.id}/sample`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'authorization': 'org_eaf55ac95409d0d1511d134d1ba1c08560090bddb9f4f11d4c65aee539c3cf34e97cbc3db828598fc7d169'
+                },
+                body: JSON.stringify({
+                    text: config.text,
+                    language: config.langCode,
+                    voice_settings: {}
+                })
+            });
+
+            if (!response.ok) {
+                let errorMessage = 'An unknown error occurred';
+                try {
+                    const errorData = await response.json();
+                    // Check if the error response has a specific error message
+                    if (errorData && errorData.error) {
+                        errorMessage = errorData.error;
+                    } else {
+                        // If not, use the full JSON response for debugging
+                        errorMessage = `API Error: ${JSON.stringify(errorData)}`;
+                    }
+                } catch (jsonError) {
+                    // If response.json() fails, use the raw response text
+                    errorMessage = `API Error: ${response.statusText}`;
+                }
+                throw new Error(errorMessage);
+            }
+
+            const audioBlob = await response.blob();
+            const publicUrl = URL.createObjectURL(audioBlob);
+            
+            setAudioCache(prev => ({ ...prev, [voice.id]: publicUrl }));
 
             if (audioRef.current) {
-                audioRef.current.src = url;
+                audioRef.current.src = publicUrl;
                 audioRef.current.play();
                 setPlayingVoiceId(voice.id);
             }
         } catch (err: any) {
+            console.error("Error in handlePlayPreview:", err);
             setError(err.message);
-            console.error(err);
         } finally {
             setLoadingVoiceId(null);
         }
