@@ -1,10 +1,8 @@
 import { GoogleGenAI, GenerateContentResponse, GroundingMetadata, Modality, Content, Part } from "@google/genai";
 import { ChatMessage } from '../types';
+import { env, requireEnvVar } from '../utils/env';
 
-// Use the provided Gemini API key
-const GEMINI_API_KEY = 'AIzaSyALFDAOaLKCXtWU1CYzha2QTLsCaaw5wnM';
-
-const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+const ai = new GoogleGenAI({ apiKey: requireEnvVar(env.geminiApiKey, 'VITE_GEMINI_API_KEY') });
 const EBURON_ERROR_MESSAGE = "The Eburon.ai service encountered an error. Please try again.";
 
 // --- Audio Helper Functions ---

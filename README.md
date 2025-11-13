@@ -16,6 +16,7 @@ Eburon Voice Studio is an all-in-one web application designed for the end-to-end
 - **Live Web Demo**: An interactive, real-time IVR and voice agent demonstration environment that simulates a live customer service call.
 - **Dialer Simulation**: A realistic iPhone dialer interface for initiating mobile or web-based calls to the configured agents, providing a true-to-life testing experience.
 - **Offline-First Architecture**: Utilizes IndexedDB as a robust fallback, ensuring core functionalities remain available even without a stable connection to the backend.
+- **Responsive, Theme-Aware UI**: Modernized layout with a light/dark palette toggle so the studio looks sharp on any device.
 
 ---
 
@@ -34,12 +35,22 @@ Eburon Voice Studio is an all-in-one web application designed for the end-to-end
 
 ## 🚀 Getting Started
 
-The application is configured to run in a web-based environment where API keys are securely managed and injected as environment variables.
+1. Copy `.env.example` to `.env.local` (or `.env`) and provide the required credentials.
+2. Install dependencies with `npm install`.
+3. Run `npm run dev` to launch the Vite dev server or `npm run build && npm run preview` to test a production bundle locally.
 
-- **`process.env.API_KEY`**: This variable must be present in the environment for all Google Gemini API functionalities to work correctly.
-- **Bland AI & Supabase Keys**: These are hardcoded in their respective service files for this specific demo environment. In a production scenario, these would also be managed as environment variables.
+### Environment Variables
 
-There is no local build or setup process required to run the application; it is designed to be served directly as a static web application.
+| Variable | Description |
+| --- | --- |
+| `VITE_GEMINI_API_KEY` | Google Gemini API key used for chat, TTS, transcription, and live agent streaming. |
+| `VITE_BLAND_API_KEY` | Bland AI API key for telephony, call logs, and live call controls. |
+| `VITE_BLAND_ENCRYPTED_KEY` | Optional Bland encrypted key required for high-trust endpoints. |
+| `VITE_BLAND_API_BASE_URL` | Override for the Bland API base URL (defaults to `https://api.bland.ai`). |
+| `VITE_SUPABASE_URL` | Supabase project URL for persistence and storage. |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon/public key used by the client SDK. |
+
+> Tip: `.env.local` is gitignored for safety. Commit `.env.example` updates whenever new variables are introduced so deployments stay in sync.
 
 ---
 
@@ -53,6 +64,36 @@ The codebase is organized to maintain a clean separation of concerns:
 - **/contexts**: Provides shared state management across the application (e.g., `AuthContext.tsx`, `CallContext.tsx`).
 - **/types.ts**: Defines all shared TypeScript types and interfaces.
 - **/constants.ts**: Stores application-wide constants, such as navigation items and core system prompts.
+
+---
+
+## ☁️ Deployment
+
+### Deploying to Vercel
+The repository now includes a `vercel.json` file that configures Vercel to build the Vite app as a static site and fall back to `index.html` for client-side routing.
+
+1. Add the environment variables above inside the Vercel dashboard (`Project Settings → Environment Variables`).
+2. Connect the Git repository (or run `vercel` / `vercel --prod` from the CLI).  
+3. Vercel will run `npm install` and `npm run build`, emitting assets to `dist/`.
+
+Key settings in `vercel.json`:
+- `"buildCommand": "npm run build"` and `"outputDirectory": "dist"` keep builds deterministic.
+- The filesystem handler plus wildcard route ensures SPA paths (e.g., `/agents/123`) resolve to `index.html` without breaking static assets.
+
+### Deploying to a VPS (Docker/Nginx)
+A production-ready multi-stage `Dockerfile` is available for running the app on any VPS:
+
+```bash
+docker build -t eburon-voice .
+docker run -d -p 80:80 --name eburon-voice eburon-voice
+```
+
+Steps:
+1. Copy `.env.example` to `.env.production` (or reuse `.env.local`) and populate the secrets **before** building the image so Vite can bake them into the bundle.
+2. Build the Docker image (stage one performs `npm ci && npm run build`).
+3. Run the container; the final stage serves the static `dist/` assets via Nginx on port 80.
+
+You can also copy the built `dist/` directory to any CDN or static host (Netlify, S3 + CloudFront, etc.) after running `npm run build`.
 
 ---
 

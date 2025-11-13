@@ -1,10 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 import { Agent, Voice, CallLog, TtsGeneration, ChatMessage, AgentFeedback } from '../types';
+import { env, requireEnvVar } from '../utils/env';
 
-// FIX: Update Supabase credentials to match the provided ones.
-const SUPABASE_URL = 'https://xibssyjivjzcjmleupsb.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpYnNzeWppdmp6Y2ptbGV1cHNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI4MTMzNjAsImV4cCI6MjA3ODM4OTM2MH0.2HEI12clyZRZ3gM0sUvGq5nFLkGUKKhcfPKyFUMDk34';
-
+const SUPABASE_URL = requireEnvVar(env.supabaseUrl, 'VITE_SUPABASE_URL');
+const SUPABASE_KEY = requireEnvVar(env.supabaseAnonKey, 'VITE_SUPABASE_ANON_KEY');
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 

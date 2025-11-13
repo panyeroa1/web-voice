@@ -2,6 +2,7 @@ import React from 'react';
 import { NAV_ITEMS } from '../constants';
 import { ActiveView } from '../types';
 import { ChevronLeftIcon, MessageCircleIcon, LogOutIcon } from './icons';
+import { ThemeToggle } from './ThemeToggle';
 
 interface LeftSidebarProps {
   activeView: ActiveView;
@@ -50,6 +51,10 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ activeView, setActiveV
       </nav>
 
       <div className="p-4 space-y-2 border-t border-eburon-border">
+         <ThemeToggle
+            showLabel={!isCollapsed}
+            className={`w-full ${isCollapsed ? 'justify-center' : 'justify-start'}`}
+         />
          <button
             onClick={onOpenFeedback}
             className={`w-full flex items-center gap-4 p-3 rounded-xl text-left transition-colors text-eburon-fg/80 hover:bg-white/10 ${isCollapsed ? 'justify-center' : ''}`}

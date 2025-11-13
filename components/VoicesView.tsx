@@ -144,38 +144,11 @@ const VoicesView: React.FC = () => {
             const langKey = getLanguageFromTags(voice.tags);
             const config = VOICE_PREVIEW_CONFIG[langKey] || VOICE_PREVIEW_CONFIG.default;
 
-            const response = await fetch(`https://api.bland.ai/v1/voices/${voice.id}/sample`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'authorization': 'org_eaf55ac95409d0d1511d134d1ba1c08560090bddb9f4f11d4c65aee539c3cf34e97cbc3db828598fc7d169'
-                },
-                body: JSON.stringify({
-                    text: config.text,
-                    language: config.langCode,
-                    voice_settings: {}
-                })
-            });
-
-            if (!response.ok) {
-                let errorMessage = 'An unknown error occurred';
-                try {
-                    const errorData = await response.json();
-                    // Check if the error response has a specific error message
-                    if (errorData && errorData.error) {
-                        errorMessage = errorData.error;
-                    } else {
-                        // If not, use the full JSON response for debugging
-                        errorMessage = `API Error: ${JSON.stringify(errorData)}`;
-                    }
-                } catch (jsonError) {
-                    // If response.json() fails, use the raw response text
-                    errorMessage = `API Error: ${response.statusText}`;
-                }
-                throw new Error(errorMessage);
-            }
-
-            const audioBlob = await response.blob();
+            const audioBlob = await dataService.generateVoiceSample(
+                voice.id,
+                config.text,
+                config.langCode
+            );
             const publicUrl = URL.createObjectURL(audioBlob);
             
             setAudioCache(prev => ({ ...prev, [voice.id]: publicUrl }));
@@ -231,30 +204,30 @@ const VoicesView: React.FC = () => {
                 />
             )}
             <audio ref={audioRef} className="hidden" />
-            <div className="flex justify-between items-start gap-4 mb-6 flex-wrap">
+            <div className="mb-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                     <h1 className="text-3xl font-bold text-eburon-fg">Voice Library</h1>
                     <p className="text-eburon-fg/70">Manage your pre-built and custom cloned voices.</p>
                 </div>
-                 <div className="flex items-center gap-2">
-                    <div className="relative">
+                <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:items-center">
+                    <div className="relative w-full sm:flex-1 lg:w-72">
                         <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-eburon-fg/50" />
                         <input 
                             type="text" 
                             placeholder="Filter voices..." 
                             value={filterTerm}
                             onChange={e => setFilterTerm(e.target.value)}
-                            className="bg-eburon-panel border border-eburon-border rounded-lg pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-eburon-accent"
+                            className="bg-eburon-panel border border-eburon-border rounded-lg pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-eburon-accent w-full"
                         />
                     </div>
                     <button
                         onClick={() => setViewMode('clone')}
-                        className="bg-eburon-accent hover:bg-eburon-accent-dark text-white font-bold py-3 px-6 rounded-lg transition-colors duration-150 flex items-center gap-2"
+                        className="bg-eburon-accent hover:bg-eburon-accent-dark text-white font-bold py-3 px-6 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 w-full sm:w-auto"
                     >
                         <CloneIcon className="w-6 h-6" />
                         <span>Clone Voice</span>
                     </button>
-                 </div>
+                </div>
             </div>
             
             {isLoading && <LoadingIndicator text="Loading Voices..." />}

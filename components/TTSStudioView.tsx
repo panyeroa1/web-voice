@@ -144,21 +144,21 @@ const TTSStudioView: React.FC = () => {
     };
 
     const renderGenerator = () => (
-        <div className="flex flex-col gap-6 h-full">
+        <div className="flex h-full flex-col gap-6">
             <textarea
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Enter text here..."
-                className="w-full flex-grow bg-eburon-panel border border-eburon-border rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-eburon-accent text-lg font-mono"
+                className="w-full flex-grow min-h-[200px] resize-y bg-eburon-panel border border-eburon-border rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-eburon-accent text-lg font-mono"
                 disabled={status === 'generating'}
             />
 
             <div className="flex flex-col gap-4">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                     <button 
                         onClick={handleGenerate} 
                         disabled={status === 'generating'}
-                        className="bg-eburon-accent hover:bg-eburon-accent-dark text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center disabled:bg-gray-600 disabled:cursor-not-allowed"
+                        className="bg-eburon-accent hover:bg-eburon-accent-dark text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center disabled:bg-gray-600 disabled:cursor-not-allowed w-full lg:w-auto"
                     >
                         {status === 'generating' && (
                             <div className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin mr-3"></div>
@@ -166,7 +166,7 @@ const TTSStudioView: React.FC = () => {
                         {getStatusMessage()}
                     </button>
                     
-                    <div className="relative">
+                    <div className="relative w-full lg:w-56">
                         <select
                             id="provider-select"
                             aria-label="TTS Provider"
@@ -180,7 +180,7 @@ const TTSStudioView: React.FC = () => {
                                     INDEXTTS2_VOICES[0].id
                                 );
                             }}
-                            className="bg-eburon-panel border border-eburon-border rounded-lg py-3 pl-3 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-eburon-accent"
+                            className="w-full bg-eburon-panel border border-eburon-border rounded-lg py-3 pl-3 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-eburon-accent"
                         >
                             <option value="gemini">Gemini TTS</option>
                             <option value="huggingface">HuggingFace (Sesame)</option>
@@ -188,13 +188,13 @@ const TTSStudioView: React.FC = () => {
                         </select>
                     </div>
 
-                    <div className="relative">
+                    <div className="relative w-full lg:w-56">
                         <select
                             id="voice-select"
                             aria-label="Voice"
                             value={selectedVoice}
                             onChange={(e) => setSelectedVoice(e.target.value)}
-                            className="bg-eburon-panel border border-eburon-border rounded-lg py-3 pl-3 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-eburon-accent disabled:opacity-50"
+                            className="w-full bg-eburon-panel border border-eburon-border rounded-lg py-3 pl-3 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-eburon-accent disabled:opacity-50"
                             disabled={status === 'generating'}
                         >
                             {selectedProvider === 'gemini' && GEMINI_VOICES_WITH_ALIASES.map(voice => (
@@ -211,8 +211,8 @@ const TTSStudioView: React.FC = () => {
                 </div>
 
                 {selectedProvider === 'huggingface' && (
-                    <div className="flex items-center gap-4 p-4 bg-eburon-bg/50 rounded-lg border border-eburon-border">
-                        <label className="text-sm font-semibold text-eburon-fg/80">Voice Sample (for cloning):</label>
+                    <div className="flex flex-col gap-2 rounded-lg border border-eburon-border bg-eburon-bg/50 p-4 text-sm text-eburon-fg/80 sm:flex-row sm:items-center">
+                        <label className="font-semibold">Voice Sample (for cloning):</label>
                         <input
                             type="file"
                             accept="audio/*"
@@ -223,7 +223,7 @@ const TTSStudioView: React.FC = () => {
                                     setVoiceSampleUrl(url);
                                 }
                             }}
-                            className="flex-1 text-sm"
+                            className="text-sm"
                         />
                     </div>
                 )}
@@ -234,12 +234,12 @@ const TTSStudioView: React.FC = () => {
             {generatedAudio && (
                 <div className="bg-eburon-panel p-4 rounded-xl border border-eburon-border">
                     <h3 className="font-semibold mb-2">Generated Audio</h3>
-                    <div className="flex items-center gap-4">
-                        <audio src={generatedAudio.url} controls className="w-full" />
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                        <audio src={generatedAudio.url} controls className="w-full sm:flex-1" />
                         <a 
                             href={generatedAudio.url} 
                             download={`eburon_tts_${Date.now()}.wav`}
-                            className="p-3 bg-eburon-bg hover:bg-eburon-accent/20 text-eburon-accent rounded-lg"
+                            className="flex h-12 w-full items-center justify-center rounded-lg border border-eburon-border bg-eburon-bg text-eburon-accent transition-colors hover:bg-eburon-accent/10 sm:w-12"
                             title="Download WAV"
                         >
                             <DownloadIcon className="w-6 h-6" />
@@ -255,7 +255,7 @@ const TTSStudioView: React.FC = () => {
             {isLoadingHistory ? (
                 <LoadingIndicator text="Loading History" size="small" />
             ) : history.length === 0 ? (
-                <div className="p-8 text-center text-eburon-fg/60">
+                <div className="p-6 sm:p-8 text-center text-eburon-fg/60">
                     <HistoryIcon className="w-12 h-12 mx-auto mb-4" />
                     <p>Your generated audio will appear here.</p>
                 </div>
@@ -263,9 +263,9 @@ const TTSStudioView: React.FC = () => {
                 <ul className="divide-y divide-eburon-border -mx-4">
                     {history.map(gen => (
                         <li key={gen.id} className="p-4">
-                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                <p className="text-sm text-eburon-fg/80 italic flex-1">"{gen.input_text}"</p>
-                                <audio src={gen.audio_url} controls className="sm:w-80 w-full h-10" />
+                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                <p className="text-sm text-eburon-fg/80 italic flex-1 truncate">"{gen.input_text}"</p>
+                                <audio src={gen.audio_url} controls className="w-full sm:w-80 h-10" />
                             </div>
                         </li>
                     ))}
@@ -275,15 +275,15 @@ const TTSStudioView: React.FC = () => {
     );
     
     return (
-        <div className="p-8 h-full flex flex-col">
-            <div>
-                <h1 className="text-3xl font-bold text-eburon-fg mb-2">TTS Studio</h1>
-                <p className="text-eburon-fg/70 mb-6">
+        <div className="h-full flex flex-col overflow-hidden p-4 sm:p-6 lg:p-8">
+            <div className="space-y-2">
+                <h1 className="text-3xl font-bold text-eburon-fg">TTS Studio</h1>
+                <p className="text-eburon-fg/70">
                     Create studio-quality voiceovers with AI. Text is automatically enhanced for human-like delivery.
                 </p>
             </div>
             
-            <div className="flex border-b border-eburon-border">
+            <div className="mt-6 flex flex-wrap gap-2 border-b border-eburon-border">
                 <TabButton
                     label="Generator"
                     icon={SoundWaveIcon}
@@ -298,7 +298,7 @@ const TTSStudioView: React.FC = () => {
                 />
             </div>
             
-            <div className="flex-grow pt-6 overflow-y-auto">
+            <div className="flex-grow overflow-y-auto pt-6">
                 {activeTab === 'generator' && renderGenerator()}
                 {activeTab === 'history' && renderHistory()}
             </div>

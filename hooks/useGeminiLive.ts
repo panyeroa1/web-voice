@@ -1,10 +1,8 @@
 
-
-
-
 import { useState, useRef, useCallback } from 'react';
 import { GoogleGenAI, LiveServerMessage, Modality, Blob as GenaiBlob } from '@google/genai';
 import { Agent, LiveTranscript, ToolCallData } from '../types';
+import { env, requireEnvVar } from '../utils/env';
 
 // --- Audio Helper Functions (from Gemini Docs) ---
 function encode(bytes: Uint8Array) {
@@ -139,10 +137,8 @@ export const useGeminiLiveAgent = () => {
 
         try {
             if (!aiRef.current) {
-                if (!process.env.API_KEY) {
-                    throw new Error("API_KEY environment variable not set");
-                }
-                aiRef.current = new GoogleGenAI({ apiKey: process.env.API_KEY });
+                const apiKey = requireEnvVar(env.geminiApiKey, 'VITE_GEMINI_API_KEY');
+                aiRef.current = new GoogleGenAI({ apiKey });
             }
             
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });

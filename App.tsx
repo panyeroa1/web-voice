@@ -11,6 +11,7 @@ import { GlobalCallIndicator } from './components/GlobalCallIndicator';
 import FeedbackModal from './components/FeedbackModal';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import AuthPage from './components/AuthPage';
+import { ThemeProvider } from './contexts/ThemeContext';
 
 const WebDemoView = React.lazy(() => import('./components/WebDemoView'));
 
@@ -29,8 +30,13 @@ const MainLayout: React.FC = () => {
 
   useEffect(() => {
     const init = async () => {
-      await initializeDataLayer();
-      setIsDataLayerInitialized(true);
+      try {
+        await initializeDataLayer();
+      } catch (error) {
+        console.error('Failed to initialize data layer', error);
+      } finally {
+        setIsDataLayerInitialized(true);
+      }
     };
     init();
   }, []);
@@ -117,9 +123,11 @@ const AppContent: React.FC = () => {
 
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

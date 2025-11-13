@@ -7,22 +7,39 @@
     <title>Eburon Voice Studio</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+      (function() {
+        const STORAGE_KEY = 'eburon-theme';
+        try {
+          const storedTheme = localStorage.getItem(STORAGE_KEY);
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = storedTheme === 'light' || storedTheme === 'dark'
+            ? storedTheme
+            : (prefersDark ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
+    <script>
       tailwind.config = {
         theme: {
           extend: {
             colors: {
-              'eburon-bg': '#0b0e13',
-              'eburon-panel': '#111723',
-              'eburon-fg': '#e8eef7',
-              'eburon-accent': '#5bb6ff',
-              'eburon-accent-dark': '#3a9ae0',
-              'eburon-ok': '#34de9c',
-              'eburon-warn': '#ffb454',
-              'eburon-border': '#2d3748',
+              'eburon-bg': 'rgb(var(--eb-bg) / <alpha-value>)',
+              'eburon-panel': 'rgb(var(--eb-panel) / <alpha-value>)',
+              'eburon-fg': 'rgb(var(--eb-fg) / <alpha-value>)',
+              'eburon-accent': 'rgb(var(--eb-accent) / <alpha-value>)',
+              'eburon-accent-dark': 'rgb(var(--eb-accent-dark) / <alpha-value>)',
+              'eburon-ok': 'rgb(var(--eb-ok) / <alpha-value>)',
+              'eburon-warn': 'rgb(var(--eb-warn) / <alpha-value>)',
+              'eburon-border': 'rgb(var(--eb-border) / <alpha-value>)',
             },
             borderRadius: {
-              'xl': '1rem', // 16px
-              '2xl': '1.5rem', // 24px
+              'xl': '1rem',
+              '2xl': '1.5rem',
             },
             boxShadow: {
               'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)',
@@ -36,8 +53,44 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --eb-bg: 11 14 19;
+            --eb-panel: 17 23 35;
+            --eb-fg: 232 238 247;
+            --eb-accent: 91 182 255;
+            --eb-accent-dark: 58 154 224;
+            --eb-ok: 52 222 156;
+            --eb-warn: 255 180 84;
+            --eb-border: 45 55 72;
+        }
+
+        [data-theme='dark'] {
+            --eb-bg: 11 14 19;
+            --eb-panel: 17 23 35;
+            --eb-fg: 232 238 247;
+            --eb-accent: 91 182 255;
+            --eb-accent-dark: 58 154 224;
+            --eb-ok: 52 222 156;
+            --eb-warn: 255 180 84;
+            --eb-border: 45 55 72;
+        }
+
+        [data-theme='light'] {
+            --eb-bg: 248 250 255;
+            --eb-panel: 255 255 255;
+            --eb-fg: 24 31 49;
+            --eb-accent: 65 132 245;
+            --eb-accent-dark: 37 99 235;
+            --eb-ok: 16 185 129;
+            --eb-warn: 251 146 60;
+            --eb-border: 209 219 235;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
+            background-color: rgb(var(--eb-bg) / 1);
+            color: rgb(var(--eb-fg) / 1);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
     </style>
   <script type="importmap">

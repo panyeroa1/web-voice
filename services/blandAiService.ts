@@ -1,21 +1,22 @@
 // This file was created to resolve missing module errors.
 import { CallLog, Voice, TranscriptSegment, Agent } from "../types";
 import { AYLA_MULTILINGUAL_PROMPT, AUDIO_ASSETS } from "../constants";
+import { env, requireEnvVar } from '../utils/env';
 
-const BLAND_API_KEY = 'org_eaf55ac95409d0d1511d134d1ba1c08560090bddb9f4f11d4c65aee539c3cf34e97cbc3db828598fc7d169';
-const BLAND_ENCRYPTED_KEY = '84eb3e45-f80a-44fd-936c-81ce96565c70';
-const API_BASE_URL = 'https://api.bland.ai'; // Use direct API endpoint to fix 404 errors.
+const BLAND_API_KEY = env.blandApiKey;
+const BLAND_ENCRYPTED_KEY = env.blandEncryptedKey;
+const API_BASE_URL = env.blandApiBaseUrl || 'https://api.bland.ai'; // Use direct API endpoint to fix 404 errors.
 const EBURON_ERROR_MESSAGE = "The Phone API service encountered an error. Please try again.";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const apiFetch = async (endpoint: string, options: RequestInit = {}, withEncryptedKey = true) => {
     const defaultHeaders: HeadersInit = {
-        'authorization': BLAND_API_KEY,
+        'authorization': requireEnvVar(BLAND_API_KEY, 'VITE_BLAND_API_KEY'),
     };
     
     if (withEncryptedKey) {
-        defaultHeaders['encrypted_key'] = BLAND_ENCRYPTED_KEY;
+        defaultHeaders['encrypted_key'] = requireEnvVar(BLAND_ENCRYPTED_KEY, 'VITE_BLAND_ENCRYPTED_KEY');
     }
 
     // Only add Content-Type if there's a body, which implies it's JSON for this app.
@@ -113,7 +114,7 @@ export const listenToActiveCall = async (callId: string): Promise<{ success: boo
     try {
         // Use a direct WebSocket URL. NOTE: The API key is exposed client-side.
         // This is necessary as the configured proxy seems to be unavailable.
-        const wsUrl = `wss://api.bland.ai/v1/listen/${callId}?api_key=${BLAND_API_KEY}`;
+        const wsUrl = `wss://api.bland.ai/v1/listen/${callId}?api_key=${requireEnvVar(BLAND_API_KEY, 'VITE_BLAND_API_KEY')}`;
         return { success: true, url: wsUrl };
     } catch (error) {
         console.error("Bland AI Service Error (listenToActiveCall):", error);
